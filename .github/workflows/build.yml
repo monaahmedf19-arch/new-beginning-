@@ -26,7 +26,7 @@ jobs:
           curl -fL https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js -o www/adhan.js
           sed -i 's#https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js#adhan.js#' www/index.html
           npm init -y
-          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/local-notifications@7
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/local-notifications@7 @capacitor/app@7
           npx cap init "New Beginning" com.newbeginning.app --web-dir www
           node -e "const f='./capacitor.config.json',c=require(f);c.backgroundColor='#063B30';require('fs').writeFileSync(f,JSON.stringify(c))"
           npx cap add android
@@ -49,10 +49,10 @@ jobs:
           def w(p,s):
               os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(s)
           A='xmlns:android="http://schemas.android.com/apk/res/android"'
-          C={'green':('#063B30','#D6AC55'),'pink':('#9C5467','#FFF0F3'),'beige':('#7A5C3E','#F4E8D4'),'blue':('#3D6680','#EEF6FA')}
+          C={'green':('#063B30','#D6AC55'),'pink':('#E5A3B3','#FFFFFF'),'beige':('#CBB192','#FFFFFF'),'blue':('#8FB8D4','#FFFFFF')}
           def vec(fg,bg):
               back='<path android:fillColor="%s" android:pathData="M0,0h108v108h-108z"/>'%bg if bg else ''
-              return '<vector %s android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">%s<group android:scaleX="3" android:scaleY="3" android:translateX="13.5" android:translateY="18"><path android:fillColor="%s" android:pathData="M13,3a9,9 0,1 0,8 14A8,8 0,0 1,13 3zM18,6l1,2.2 2.4,0.3 -1.8,1.6 0.5,2.4 -2.1,-1.2 -2.1,1.2 0.5,-2.4 -1.8,-1.6 2.4,-0.3z"/></group></vector>'%(A,back,fg)
+              return '<vector %s android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">%s<group android:scaleX="2.3" android:scaleY="2.3" android:translateX="23" android:translateY="26.4"><path android:fillColor="%s" android:pathData="M13,3a9,9 0,1 0,8 14A8,8 0,0 1,13 3zM18,6l1,2.2 2.4,0.3 -1.8,1.6 0.5,2.4 -2.1,-1.2 -2.1,1.2 0.5,-2.4 -1.8,-1.6 2.4,-0.3z"/></group></vector>'%(A,back,fg)
           aliases=''
           for n,(bg,fg) in C.items():
               w(R+'/drawable/ic_%s.xml'%n,vec(fg,bg))
