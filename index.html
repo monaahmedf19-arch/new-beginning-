@@ -192,9 +192,9 @@ NAV.splice(4,0,['dua','💚','الأدعية','Duas']);
 const mOld=V.more;V.more=()=>mOld().replace(/<section class="c"><h2>(مكتبة الأدعية|Dua library)<\/h2>[\s\S]*?<\/section>/,'');
 document.head.insertAdjacentHTML('beforeend','<style>.tf{flex-wrap:wrap;background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:10px;max-height:40vh;overflow:auto;z-index:5}.real{touch-action:pan-y}.real span{cursor:pointer}</style>');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.su!==undefined){sw='';sel=0;if(+b.dataset.su){jump=[+b.dataset.su,+b.dataset.ay||1]}}},true);
-const turnP=n=>{S.pn=Math.min(604,Math.max(1,(S.pn||1)+n));sw='';const s=PG[S.pn-1][0];su=s;save();draw();scrollTo(0,0)};
+const turnP=n=>{S.pn=Math.min(604,Math.max(1,(S.pn||1)+n));sw='';const s=PG[S.pn-1][0];su=s;const y=scrollY;save();draw();scrollTo(0,y)};
 let X=null;document.addEventListener('touchstart',e=>{X=e.target.closest('.real')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
-document.addEventListener('touchend',e=>{if(!X)return;const dx=e.changedTouches[0].clientX-X[0],dy=e.changedTouches[0].clientY-X[1];if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)turnP(dx>0?1:-1)});
+document.addEventListener('touchend',e=>{if(!X)return;const dx=e.changedTouches[0].clientX-X[0],dy=e.changedTouches[0].clientY-X[1];if(S.flip==='y'){if(Math.abs(dy)<80||Math.abs(dy)<Math.abs(dx)*1.5)return;if(dy<0&&innerHeight+scrollY>=document.documentElement.scrollHeight-40)turnP(1);else if(dy>0&&scrollY<=10)turnP(-1)}else if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)turnP(dx>0?1:-1)});
 document.addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w){sw=sw===w.dataset.w?'':w.dataset.w;draw();return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.p)return turnP(+d.p);if(d.at)adt=d.at;else if(d.z){const D=day();D.adh[d.z]=(D.adh[d.z]||0)>=+d.m?0:(D.adh[d.z]||0)+1}else if(d.x!==undefined){sw='';sel=0}else if(d.cd){navigator.clipboard&&navigator.clipboard.writeText(d.cd).then(()=>b.textContent='✓').catch(()=>{});return}else return;save();draw()});
 document.addEventListener('change',async e=>{const x=e.target;if((x.id!=='tfile'&&x.id!=='pfile')||!x.files[0])return;const txt=await x.files[0].text();let ok=false;
@@ -244,7 +244,7 @@ OTH.push(...`سبحان الله وبحمده، سبحان الله العظيم
 اللهم قني عذابك يوم تبعث عبادك~3~النوم · أبو داود 5045
 سبحانك اللهم وبحمدك، أشهد أن لا إله إلا أنت، أستغفرك وأتوب إليك~1~كفارة المجلس · الترمذي 3433
 الحمد لله~1~العطاس · البخاري 6224`.split('\n').map(l=>{const[a,n,r]=l.split('~');return[a,+n,r]}));
-const QD='2:127,2:201,2:250,2:286,3:8,3:16,3:38,3:53,3:147,3:193,7:23,7:126,14:40,14:41,17:24,17:80,18:10,20:25,20:114,21:83,21:87,21:89,23:97,23:109,23:118,25:65,25:74,27:19,28:24,46:15,59:10,60:4,66:8,3:9,3:26,3:191,3:192,3:194,5:83,7:47,7:89,10:85,10:86,11:47,12:101,14:35,14:38,26:83,26:84,26:85,28:16,37:100,40:7,44:12,60:5,71:28';
+const QD='2:127,2:201,2:250,2:286,3:8,3:16,3:38,3:53,3:147,3:193,7:23,7:126,14:40,14:41,17:24,17:80,18:10,20:25,20:114,21:83,21:87,21:89,23:97,23:109,23:118,25:65,25:74,27:19,28:24,46:15,59:10,60:4,66:8,5:114,7:151,23:98,26:86,26:87,28:21,3:9,3:26,3:191,3:192,3:194,5:83,7:47,7:89,10:85,10:86,11:47,12:101,14:35,14:38,26:83,26:84,26:85,28:16,37:100,40:7,44:12,60:5,71:28';
 const duaOld=V.dua;V.dua=()=>duaOld()+(Q?`<h2 style="margin-top:16px">${t('أدعية من القرآن (الآية كاملة)','Duas from the Quran (full verse)')}</h2>`+QD.split(',').map(r=>{const[s,a]=r.split(':');const x=Q[s-1][a-1];return card(NM[s-1]+' '+a,`<div class="ar">${esc(x)}</div><button data-cd="${esc(x)}">${t('نسخ','Copy')}</button>`)}).join(''):`<p class="mu">${t('أضيفي ملف المصحف لتظهر أدعية القرآن.','Add the Quran file to show Quranic duas.')}</p>`);
 document.head.insertAdjacentHTML('beforeend','<style>.pg .mus h2{background:#1b241f;color:#D6AC55;border-color:#6b5a33}</style>');
 const sk=x=>String(x||'').replace(/[^\u0621-\u064A\u0671]/g,'').replace(/[\u0621-\u0627\u0640\u0648-\u064A\u0671]/g,'');
@@ -279,7 +279,7 @@ const sky=()=>{const a=times(0),n=Date.now();let c=['#063B30','#075A43'];if(a)c=
 const d2=draw;draw=function(){sky();d2()};
 const toast=m=>{const e=document.createElement('div');e.className='toast';e.textContent='🌟 '+m+' 🌟';document.body.appendChild(e);setTimeout(()=>e.remove(),2800)};
 const khToday=()=>{const k=S.kh;if(!k)return null;if(k.day!==key()&&k.page<=604){const passed=Math.round((Date.parse(key())-Date.parse(k.start))/864e5),left=Math.max(1,k.days-passed);k.day=key();k.from=k.page;k.to=Math.min(604,k.page+Math.ceil((605-k.page)/left)-1);save()}return k};
-const khCard=()=>{const k=khToday(),pick=[7,15,30,60].map(n=>`<button data-kh="${n}">${n} ${t('يوم','days')}</button>`).join(' ');
+const khCard=()=>{const k=khToday(),pick=[3,7,15,30,60].map(n=>`<button data-kh="${n}">${n} ${t('يوم','days')}</button>`).join(' ');
 if(!k)return card(t('ختمة القرآن','Khatmah'),`<p>${t('عايزة تختمي في كام يوم؟','Finish in how many days?')}</p>${pick}`);
 if(k.page>604&&k.day!==key())return card(t('تمت الختمة 🎉','Khatmah complete 🎉'),pick);
 const done=k.page>k.to;return card(t('ورد اليوم','Today’s reading'),`<p>${t('من صفحة','Pages')} <b>${k.from}</b> ${t('إلى','to')} <b>${k.to}</b></p><progress max="604" value="${k.page-1}"></progress><div>${done?'✅ '+t('تم ورد اليوم','Done for today'):`<button data-kr>${t('اقرئي','Read')}</button> <button class="p" data-kd>${t('تم الورد','Mark done')}</button>`} <button data-kx>${t('إلغاء الختمة','Cancel')}</button></div>`)};
@@ -354,6 +354,73 @@ const y=scrollY;save();draw();scrollTo(0,y)});
 const auto=(f,set)=>fetch(f).then(r=>r.ok?r.text():'').then(x=>{if(!x)return;const{v,n}=parseT(x);if(n===6236){set(v);draw()}}).catch(()=>{});
 auto('quran.txt',v=>Q=v).then(()=>auto('tafsir.txt',v=>TF=v));
 const qx=V.quran;V.quran=()=>{const h=qx();return Q&&TF?h.replace(/<section class="c"><h2>(ملفات التفسير وصفحات المصحف|Tafsir and page files)<\/h2>[\s\S]*?<\/section>/,''):h};
+const RQ={maher:['ماهر المعيقلي','maher-muaiqly'],yasser:['ياسر الدوسري','yasser-dosari']};
+const Cap=()=>window.Capacitor&&window.Capacitor.Plugins||{},au=typeof Audio!=='undefined'?new Audio():null;let am='';
+const rq=()=>S.rq||'maher',p3=n=>String(n).padStart(3,'0'),aurl=(r,s)=>`https://cdn.mp3quran.net/download/audio/${RQ[r][1]}/r1/${p3(s)}.mp3`;
+async function play(s){const r=rq(),F=Cap().Filesystem;let src=aurl(r,s);try{if(F&&(S.au||{})[r+':'+s]){const u=await F.getUri({path:r+'-'+s+'.mp3',directory:'DATA'});src=window.Capacitor.convertFileSrc(u.uri)}au.src=src;await au.play();am=t('▶ شغال: ','▶ Playing: ')+NM[s-1]+' - '+RQ[r][0]}catch(e){am=t('تعذر التشغيل. تأكدي من النت أو حمّلي السورة.','Could not play. Check the connection or download the surah.')}draw()}
+async function dl(s){const r=rq(),F=Cap().Filesystem;if(!F){am=t('التحميل متاح في تطبيق الموبايل بس.','Download works in the phone app only.');return draw()}am=t('جاري التحميل... استني','Downloading...');draw();try{await F.downloadFile({url:aurl(r,s),path:r+'-'+s+'.mp3',directory:'DATA'});S.au=S.au||{};S.au[r+':'+s]=1;am=t('✅ اتحملت، تشتغل من غير نت','✅ Saved for offline')}catch(e){am=t('فشل التحميل، حاولي تاني.','Download failed, try again.')}save();draw()}
+const qa=V.quran;V.quran=()=>{const h=qa();if(!su||!Q)return h;const have=(S.au||{})[rq()+':'+su];return `<div class="c"><select id="rq">${opt(Object.entries(RQ).map(([k,v])=>[k,v[0]]),rq())}</select> <button class="p" data-ap>▶</button> <button data-as>⏸</button> <button data-ad2>${have?'🗑':'⬇'} ${have?t('مسح','Delete'):t('تحميل السورة','Download')}</button><div class="mu">${am}</div></div>`+h};
+async function plan(){const L=Cap().LocalNotifications;if(!L)return;try{const q=await L.getPending();if(q.notifications.length)await L.cancel({notifications:q.notifications});if(!S.nt)return;const list=[];for(let i=0;i<7;i++){const a=times(i);if(!a)return;const add=(j,at,body,go)=>{if(at>Date.now())list.push({id:(i+1)*100+j,title:'New Beginning',body,extra:{go},schedule:{at,allowWhileIdle:true}})},m=(d,n)=>new Date(d.getTime()+n*6e4);const resting=S.rest&&isRest(dk(i));P.filter(x=>x[0]!=='sunrise').forEach((x,j)=>{const at=a[x[0]];if(!resting)return add(j,at,t('حان وقت صلاة '+x[1],'Time for '+x[2]));const v=ALT[S.altt||'dhikr'],clash=[m(a.fajr,30),m(a.asr,30)].some(z=>Math.abs(z-at)<9e5);if(S.alt&&!clash)add(j,at,t(v[2],v[3]),v[4])});if(S.fr!==false&&fastInfo(i+1)&&!(resting&&S.fp!==false))add(20,m(a.isha,90),t('غدًا يوم صيام: ','Fasting tomorrow: ')+fastInfo(i+1),'fast');add(10,m(a.fajr,30),t('أذكار الصباح 🌿','Morning adhkar 🌿'));add(11,m(a.asr,30),t('أذكار المساء 🌿','Evening adhkar 🌿'));add(12,m(a.isha,60),t('ورد القرآن وتحدي اليوم 📖','Quran reading and today’s challenge 📖'))}await L.schedule({notifications:list})}catch(e){}}
+const ntCard=()=>card('🔔 '+t('الإشعارات','Notifications'),`<button class="${S.nt?'':'p'}" data-nt>${S.nt?t('إيقاف الإشعارات','Turn off'):t('تفعيل الإشعارات','Turn on')}</button><div class="mu">${t('الصلاة والأذكار والورد. افتحي التطبيق مرة كل أسبوع على الأقل.','Prayers, adhkar and reading. Open the app at least once a week.')}</div>`);
+const hn=V.home;V.home=()=>hn()+(S.nt?'':ntCard());const mn=V.more;V.more=()=>ntCard()+mn();
+const tn=V.tas;V.tas=()=>tn().replace('<ellipse','<circle class="mid" cx="150" cy="140" r="102"></circle><ellipse');
+MORE.push(...`اللهم إني أسألك المعافاة في الدنيا والآخرة~العافية · ابن ماجه 3851
+اللهم اهدني فيمن هديت، وعافني فيمن عافيت، وتولني فيمن توليت، وبارك لي فيما أعطيت، وقني شر ما قضيت~القنوت · أبو داود 1425
+اللهم إني أسألك فعل الخيرات، وترك المنكرات، وحب المساكين~الخير · الترمذي 3233
+اللهم زينا بزينة الإيمان، واجعلنا هداة مهتدين~الإيمان · النسائي 1305
+اللهم جنبنا الشيطان، وجنب الشيطان ما رزقتنا~للزوجين · البخاري 141`.split('\n').map(l=>l.split('~')));
+OTH.push(['الحمد لله على كل حال',3,'عند ما تكره · ابن ماجه 3803'],['حسبنا الله ونعم الوكيل',7,'التوكل · البخاري 4563']);
+document.head.insertAdjacentHTML('beforeend','<style>.sub circle.mid{fill:transparent;stroke:none}.pg .mus{background:var(--card);color:var(--tx);border-color:var(--gold)}.pg .mus h2{background:var(--bg);color:var(--tx);border-color:var(--gold)}.pg .mus b{color:var(--gold)}.pg .mus .on{background:var(--line)}</style>');
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.ap!==undefined&&au){if(au.paused&&au.currentTime&&am.includes(NM[su-1]))au.play();else play(su)}else if(d.as!==undefined&&au)au.pause();
+else if(d.ad2!==undefined){const k=rq()+':'+su;if((S.au||{})[k]){try{await Cap().Filesystem.deleteFile({path:rq()+'-'+su+'.mp3',directory:'DATA'})}catch(x){}delete S.au[k];save();draw()}else dl(su)}
+else if(d.nt!==undefined){const L=Cap().LocalNotifications;if(!L){b.textContent=t('متاحة في تطبيق الموبايل','Phone app only');return}if(!S.nt){const r=await L.requestPermissions();if(r.display!=='granted')return}S.nt=!S.nt;save();draw();plan()}});
+document.addEventListener('change',e=>{if(e.target.id==='rq'){S.rq=e.target.value;save();draw()}else if(e.target.dataset&&e.target.dataset.set)setTimeout(plan)});
+setTimeout(plan,1500);
+const dk=i=>ymd(i).toISOString().slice(0,10);
+const isRest=k=>(S.rr||[]).some(([a,b])=>k>=a&&(!b||k<=b));
+const pStreak=()=>{let n=0;for(let i=0;i<400;i++){const k=dk(-i);if(isRest(k))continue;const d=(S.days[k]||{}).done||{};if([0,1,2,3,4].every(x=>d[x]))n++;else if(i)break}return n};
+const ALT={dhikr:['ذكر قصير','Short dhikr','لحظة ذكر: سبحان الله وبحمده 🤍','A quiet moment: SubhanAllahi wa bihamdih 🤍','adh'],dua:['دعاء مأثور','A dua','اللهم أعني على ذكرك وشكرك وحسن عبادتك','O Allah, help me remember You, thank You and worship You well','dua'],calm:['تذكير بالسكينة','Calm reminder','خذي لحظة سكينة، وقلبك مع الله 🌸','Take a calm moment with Allah 🌸','adh']};
+const fastInfo=i=>{const d=ymd(i),h=hijri(d),m=h.month,x=h.day,w=d.getUTCDay();
+if((m===10&&x===1)||(m===12&&x>=10&&x<=13))return null;
+if(m===9)return t('رمضان (فرض)، يوم '+x,'Ramadan (obligatory), day '+x);
+const L=[];if(m===12&&x===9)L.push(t('يوم عرفة','Day of Arafah'));if(m===1&&(x===9||x===10))L.push(t(x===10?'عاشوراء':'تاسوعاء',x===10?'Ashura':'Tasu’a'));
+if(w===1)L.push(t('الاثنين','Monday'));if(w===4)L.push(t('الخميس','Thursday'));if(x>=13&&x<=15)L.push(t('الأيام البيض','White days'));
+return L.length?L.join(' · ')+(m===8?t(' · شعبان',' · Sha’ban'):m===7?t(' · رجب',' · Rajab'):''):null};
+const restCard=()=>card('🌸 '+t('وضع الراحة للصلاة','Prayer rest mode'),`<button class="${S.rest?'':'p'}" data-rest>${S.rest?t('إنهاء وضع الراحة','End rest mode'):t('تفعيل وضع الراحة','Start rest mode')}</button><div class="mu">${t('سلسلة الصلاة','Prayer streak')}: ${pStreak()} ${t('يوم','days')}</div>`+(S.rest?`<label class="row"><input type="checkbox" data-alt ${S.alt?'checked':''}>${t('إشعار بديل لطيف وقت الصلاة','Gentle reminder at prayer times')}</label>${S.alt?`<select id="altt">${opt(Object.entries(ALT).map(([k,v])=>[k,t(v[0],v[1])]),S.altt||'dhikr')}</select>`:''}<label class="row"><input type="checkbox" data-fp ${S.fp!==false?'checked':''}>${t('إيقاف تذكير الصيام أثناء الراحة','Pause fasting reminders during rest')}</label>${S.nt?'':`<div class="mu">${t('فعّلي الإشعارات عشان يوصلك التذكير.','Turn notifications on to receive reminders.')}</div>`}`:''));
+V.fast=()=>{let rows='';for(let i=0;i<60;i++){const l=fastInfo(i);if(!l)continue;const k=dk(i),d=ymd(i);rows+=`<label class="row"><input type="checkbox" data-fast="${k}" ${(S.fast||{})[k]?'checked':''}><span>${l}<br><span class="mu">${new Intl.DateTimeFormat(S.lang==='ar'?'ar-EG':'en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(d)} · ${fmtD(d,'-u-ca-islamic-umalqura')}</span></span></label>`}
+return card('🌙 '+t('أيام الصيام القادمة','Upcoming fasting days'),`<button class="${S.fr===false?'p':''}" data-fr>${S.fr===false?t('تشغيل تذكير الصيام','Turn reminders on'):t('إيقاف تذكير الصيام','Turn reminders off')}</button>${rows}`)+card(t('فوائد','Notes'),`<p>${t('شعبان: كان النبي ﷺ يكثر الصيام فيه (البخاري 1969).','Sha’ban: the Prophet ﷺ fasted much of it (Bukhari 1969).')}</p><p>${t('رجب: من الأشهر الحرم، ولم يثبت فيه صيام مخصوص.','Rajab: a sacred month, with no authentically established special fast.')}</p><p class="mu">${t('التاريخ الهجري تقريبي، اتبعي إعلان دار الإفتاء.','Hijri dates are approximate; follow the official announcement.')}</p>`)};
+const hr=V.home;V.home=()=>{let h=hr();if(S.rest){const D=day(),skip=[0,1,2,3,4,13,14],n=Object.entries(D.done).filter(([k,v])=>v&&!skip.includes(+k)).length,max=TASKS.length-skip.length,p=Math.round(n/max*100);
+h=h.replace(/<label class="row"><input type="checkbox" data-task="(0|1|2|3|4|13|14)"[^>]*>[^<]*<\/label>/g,'').replace(/<progress max="15" value="\d+"><\/progress><div class="mu">\d+\/15/,`<progress max="${max}" value="${n}"></progress><div class="mu">${n}/${max}`).replace(/<div class="ring" style="--p:\d+"><span>\d+%/,`<div class="ring" style="--p:${p}"><span>${p}%`).replace('<div id="nx">',`<div>🌸 ${t('وضع راحة للصلاة','Prayer rest mode')}</div><div id="nx">`)}
+return h.replace('data-go="fav"',`data-go="fast"><b>🌙</b>${t('الصيام','Fasting')}</button><button data-go="fav"`).replace('<div class="tiles">',restCard()+'<div class="tiles">')};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.rest!==undefined){S.rest=!S.rest;S.rr=S.rr||[];if(S.rest)S.rr.push([key(),S.rdays?dk(S.rdays-1):null]);else if(S.rr.length)S.rr[S.rr.length-1][1]=key()}else if(d.fr!==undefined)S.fr=S.fr===false;else return;save();draw();plan()});
+document.addEventListener('change',e=>{const x=e.target;if(x.dataset&&x.dataset.alt!==undefined)S.alt=x.checked;else if(x.dataset&&x.dataset.fp!==undefined)S.fp=x.checked;else if(x.dataset&&x.dataset.fast){S.fast=S.fast||{};S.fast[x.dataset.fast]=x.checked}else if(x.id==='altt')S.altt=x.value;else return;save();draw();plan()});
+const LNx=Cap().LocalNotifications;if(LNx&&LNx.addListener)LNx.addListener('localNotificationActionPerformed',ev=>{const g=((ev.notification||{}).extra||{}).go;if(g){tab=g;su=0;draw()}});
+const qm2=V.quran;V.quran=()=>{let h=qm2();if(!su||!Q)return h;const y=S.flip==='y';
+return h.replace(/<b>﴿([^﴾<]+)﴾<\/b>/g,'<b class="md">$1</b>').replace('<div class="pg x">',`<button data-flip>${y?t('↕ التقليب بالطول','↕ Vertical turning'):t('↔ التقليب بالعرض','↔ Sideways turning')}</button><div class="pg x${y?' vy':''}">`)};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pg.x{height:auto;overflow:visible}
+.pg .mus{position:relative;overflow:visible;background:radial-gradient(circle at 50% 30%,var(--card),color-mix(in srgb,var(--card) 88%,var(--ac)));color:var(--tx);border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:-7px;border-radius:14px;padding:22px 14px}
+.pg .mus::before,.pg .mus::after{content:"❁";position:absolute;top:6px;color:var(--gold);font-size:1.3rem;line-height:1}.pg .mus::before{right:10px}.pg .mus::after{left:10px}
+.pg .mus h2{background:transparent;color:color-mix(in srgb,var(--gold) 70%,var(--tx));border:2px solid var(--gold);box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--gold);border-radius:40px;margin:14px 18px}
+.pg .mus h2+div::after{content:"──── ◈ ────";display:block;color:var(--gold);line-height:1.4}
+.pg .mus b.md{position:relative;display:inline-grid;place-items:center;width:1.8em;height:1.8em;margin:0 .15em;font-size:.72em;line-height:1;color:var(--tx);vertical-align:middle;text-align-last:center}
+.md::before,.md::after{content:"";position:absolute;inset:.22em;border:1.5px solid var(--gold);border-radius:3px}.md::after{transform:rotate(45deg)}
+.pg .mus .on{background:color-mix(in srgb,var(--gold) 30%,transparent)}</style>`);
+document.addEventListener('input',e=>{if(e.target.id==='rdays'){S.rdays=Math.max(0,Math.min(60,parseInt(e.target.value)||0));save()}});
+document.addEventListener('change',e=>{if(e.target.id==='rdays')e.stopPropagation()},true);
+const rEnd=()=>{const r=(S.rr||[])[(S.rr||[]).length-1];return r&&r[1]};
+const d4=draw;draw=function(){if(S.rest&&rEnd()&&key()>rEnd()){S.rest=false;save()}d4()};
+const hm=V.home;V.home=()=>{const info=S.rest?(rEnd()?t('متبقي '+(Math.round((Date.parse(rEnd())-Date.parse(key()))/864e5)+1)+' يوم، وينتهي لوحده',(Math.round((Date.parse(rEnd())-Date.parse(key()))/864e5)+1)+' days left, ends automatically'):t('من غير مدة محددة','No end date')):'';
+return hm().replace(/<button class="[^"]*" data-rest>/,m=>(S.rest?`<p>${info}</p>`:`<input id="rdays" type="number" min="1" max="60" inputmode="numeric" value="${S.rdays||''}" placeholder="${t('كام يوم؟','How many days?')}" style="width:100%;font:inherit;padding:8px;margin-bottom:8px">`)+m)};
+MORE.push(...`اللهم إني أعوذ بك من عذاب جهنم، ومن عذاب القبر، ومن فتنة المحيا والممات، ومن شر فتنة المسيح الدجال~بعد التشهد · مسلم 588
+اللهم اغفر لي ذنبي، ووسع لي في داري، وبارك لي في رزقي~البركة · الترمذي 3500
+اللهم إني أسألك الهدى والسداد~الهداية · مسلم 2725
+اللهم إني أعوذ بك من الجوع فإنه بئس الضجيع، وأعوذ بك من الخيانة فإنها بئست البطانة~الحفظ · أبو داود 1547
+اللهم اسقنا غيثًا مغيثًا، مريئًا مريعًا، نافعًا غير ضار~الاستسقاء · أبو داود 1169
+اللهم حوالينا ولا علينا~كثرة المطر · البخاري 1014`.split('\n').map(l=>l.split('~')));
+OTH.push(['سبحان الله',100,'تسبيح · مسلم 2698'],['رب اغفر لي وتب علي إنك أنت التواب الرحيم',100,'استغفار · أبو داود 1516'],['يا مقلب القلوب ثبت قلبي على دينك',3,'الثبات · الترمذي 2140']);
 let last=key();draw();setInterval(()=>{if(key()!==last){last=key();draw()}else tick()},1000);
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
