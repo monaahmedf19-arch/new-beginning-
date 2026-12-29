@@ -351,6 +351,8 @@ document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.tas
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,D=day();
 if(d.nx!==undefined){D.off=(D.off||0)+1;D.ch=false}else if(d.sd!==undefined){const el=b.previousElementSibling,v=el?+el.value:0;if(!(v>0))return;D.sd=(D.sd||0)+v;toast(t('تقبل الله منك','May Allah accept it'))}else if(d.sdx!==undefined)D.sd=0;else return;
 const y=scrollY;save();draw();scrollTo(0,y)});
+const auto=(f,set)=>fetch(f).then(r=>r.ok?r.text():'').then(x=>{if(!x)return;const{v,n}=parseT(x);if(n===6236){set(v);draw()}}).catch(()=>{});
+auto('quran.txt',v=>Q=v).then(()=>auto('tafsir.txt',v=>TF=v));
 let last=key();draw();setInterval(()=>{if(key()!==last){last=key();draw()}else tick()},1000);
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
