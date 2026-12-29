@@ -374,7 +374,9 @@ document.head.insertAdjacentHTML('beforeend','<style>.sub circle.mid{fill:transp
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.ap!==undefined&&au){if(au.paused&&au.currentTime&&am.includes(NM[su-1]))au.play();else play(su)}else if(d.as!==undefined&&au)au.pause();
 else if(d.ad2!==undefined){const k=rq()+':'+su;if((S.au||{})[k]){try{await Cap().Filesystem.deleteFile({path:rq()+'-'+su+'.mp3',directory:'DATA'})}catch(x){}delete S.au[k];save();draw()}else dl(su)}
-else if(d.nt!==undefined){const L=Cap().LocalNotifications;if(!L){b.textContent=t('متاحة في تطبيق الموبايل','Phone app only');return}if(!S.nt){const r=await L.requestPermissions();if(r.display!=='granted')return}S.nt=!S.nt;save();draw();plan()}});
+else if(d.nt!==undefined){const L=Cap().LocalNotifications;if(!L)return toast(t('الإشعارات مش متاحة هنا. لازم تطبيق الموبايل بآخر نسخة.','Notifications need the latest phone app.'));
+try{if(!S.nt){let r=await L.checkPermissions();if(r.display!=='granted')r=await L.requestPermissions();if(r.display!=='granted')return toast(t('الإذن مرفوض. من إعدادات الموبايل ثم التطبيقات ثم New Beginning، فعّلي الإشعارات.','Permission denied. Allow notifications for New Beginning in phone settings.'))}
+S.nt=!S.nt;save();draw();await plan();if(S.nt){await L.schedule({notifications:[{id:9999,title:'New Beginning',body:t('الإشعارات شغالة 🤍','Notifications are on 🤍'),schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});toast(t('اتفعلت، هيوصلك إشعار تجربة بعد ثواني','On. A test notification is coming'))}else toast(t('اتقفلت الإشعارات','Notifications off'))}catch(x){toast('خطأ: '+(x&&x.message||x))}}});
 document.addEventListener('change',e=>{if(e.target.id==='rq'){S.rq=e.target.value;save();draw()}else if(e.target.dataset&&e.target.dataset.set)setTimeout(plan)});
 setTimeout(plan,1500);
 const dk=i=>ymd(i).toISOString().slice(0,10);
