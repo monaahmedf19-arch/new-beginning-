@@ -15,18 +15,31 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: |
+          if [ ! -f nb.keystore ]; then
+            keytool -genkeypair -keystore nb.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname CN=NewBeginning
+            git add nb.keystore
+            git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -m keystore
+            git push
+          fi
+          mkdir -p ~/.android && cp nb.keystore ~/.android/debug.keystore
           mkdir www && cp index.html icon-512.png www/ && cp quran*.txt www/quran.txt && cp *muyassar*.txt www/tafsir.txt
           curl -fL https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js -o www/adhan.js
           sed -i 's#https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js#adhan.js#' www/index.html
           npm init -y
-          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/local-notifications@7
           npx cap init "New Beginning" com.newbeginning.app --web-dir www
           npx cap add android
+          R=android/app/src/main/res
           M=android/app/src/main/AndroidManifest.xml
-          mkdir -p android/app/src/main/res/drawable
-          cp icon-512.png android/app/src/main/res/drawable/nbicon.png
-          sed -i 's#@mipmap/ic_launcher_round#@drawable/nbicon#; s#@mipmap/ic_launcher"#@drawable/nbicon"#' $M
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/></manifest>#' $M
+          mkdir -p $R/drawable $R/mipmap-anydpi-v26
+          cp icon-512.png $R/drawable/nbicon.png
+          for n in ic_launcher ic_launcher_round; do
+            echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/nbicon"/><foreground android:drawable="@android:color/transparent"/></adaptive-icon>' > $R/mipmap-anydpi-v26/$n.xml
+          done
+          find $R -path '*mipmap*' -name 'ic_launcher*.png' ! -name '*foreground*' -exec cp icon-512.png {} \;
+          find $R -name splash.png -exec convert {} -fill '#063B30' -colorize 100 {} \;
+          sed -i 's|<style name="AppTheme.NoActionBarLaunch"[^>]*>|&<item name="windowSplashScreenBackground">#063B30</item><item name="windowSplashScreenAnimatedIcon">@drawable/nbicon</item>|' $R/values/styles.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/></manifest>#' $M
           cd android && ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../NewBeginning.apk
       - run: gh release create "v$GITHUB_RUN_NUMBER" NewBeginning.apk --title "New Beginning $GITHUB_RUN_NUMBER" --notes "APK"
