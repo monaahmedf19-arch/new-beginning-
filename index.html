@@ -353,6 +353,7 @@ if(d.nx!==undefined){D.off=(D.off||0)+1;D.ch=false}else if(d.sd!==undefined){con
 const y=scrollY;save();draw();scrollTo(0,y)});
 const auto=(f,set)=>fetch(f).then(r=>r.ok?r.text():'').then(x=>{if(!x)return;const{v,n}=parseT(x);if(n===6236){set(v);draw()}}).catch(()=>{});
 auto('quran.txt',v=>Q=v).then(()=>auto('tafsir.txt',v=>TF=v));
+const qx=V.quran;V.quran=()=>{const h=qx();return Q&&TF?h.replace(/<section class="c"><h2>(ملفات التفسير وصفحات المصحف|Tafsir and page files)<\/h2>[\s\S]*?<\/section>/,''):h};
 let last=key();draw();setInterval(()=>{if(key()!==last){last=key();draw()}else tick()},1000);
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
