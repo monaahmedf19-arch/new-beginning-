@@ -15,7 +15,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: |
-          mkdir www && cp index.html icon-512.png www/
+          mkdir www && cp index.html icon-512.png www/ && cp quran*.txt www/quran.txt && cp *muyassar*.txt www/tafsir.txt
           curl -fL https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js -o www/adhan.js
           sed -i 's#https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js#adhan.js#' www/index.html
           npm init -y
