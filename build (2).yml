@@ -1,0 +1,116 @@
+name: APK
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          if [ ! -f nb.keystore ]; then
+            keytool -genkeypair -keystore nb.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname CN=NewBeginning
+            git add nb.keystore
+            git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -m keystore
+            git push
+          fi
+          mkdir -p ~/.android && cp nb.keystore ~/.android/debug.keystore
+          mkdir www && cp index.html icon-512.png www/ && cp quran*.txt www/quran.txt && cp *muyassar*.txt www/tafsir.txt
+          cp en.*.txt www/en.txt || true
+          curl -fL https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js -o www/adhan.js
+          sed -i 's#https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js#adhan.js#' www/index.html
+          npm init -y
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/local-notifications@7 @capacitor/app@7
+          npx cap init "New Beginning" com.newbeginning.app --web-dir www
+          node -e "const f='./capacitor.config.json',c=require(f);c.backgroundColor='#063B30';require('fs').writeFileSync(f,JSON.stringify(c))"
+          npx cap add android
+          R=android/app/src/main/res
+          M=android/app/src/main/AndroidManifest.xml
+          mkdir -p $R/drawable $R/mipmap-anydpi-v26
+          cp icon-512.png $R/drawable/nbicon.png
+          for n in ic_launcher ic_launcher_round; do
+            echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/nbicon"/><foreground android:drawable="@android:color/transparent"/></adaptive-icon>' > $R/mipmap-anydpi-v26/$n.xml
+          done
+          find $R -path '*mipmap*' -name 'ic_launcher*.png' ! -name '*foreground*' -exec cp icon-512.png {} \;
+          find $R -name splash.png -exec convert {} -fill '#063B30' -colorize 100 {} \;
+          sed -i 's|<style name="AppTheme.NoActionBarLaunch"[^>]*>|&<item name="windowSplashScreenBackground">#063B30</item><item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>|' $R/values/styles.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/></manifest>#' $M
+          echo '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFF" android:pathData="M13,3a9,9 0,1 0,8 14A8,8 0,0 1,13 3zM18,6l1,2.2 2.4,0.3 -1.8,1.6 0.5,2.4 -2.1,-1.2 -2.1,1.2 0.5,-2.4 -1.8,-1.6 2.4,-0.3z"/></vector>' > $R/drawable/ic_stat_nb.xml
+          python3 - <<'PY'
+          import os,re
+          R='android/app/src/main/res'
+          J='android/app/src/main/java/com/newbeginning/app'
+          def w(p,s):
+              os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(s)
+          A='xmlns:android="http://schemas.android.com/apk/res/android"'
+          C={'green':('#063B30','#D6AC55'),'pink':('#E5A3B3','#FFFFFF'),'beige':('#CBB192','#FFFFFF'),'blue':('#8FB8D4','#FFFFFF')}
+          def vec(fg,bg):
+              back='<path android:fillColor="%s" android:pathData="M0,0h108v108h-108z"/>'%bg if bg else ''
+              return '<vector %s android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">%s<group android:scaleX="2.3" android:scaleY="2.3" android:translateX="23" android:translateY="26.4"><path android:fillColor="%s" android:pathData="M13,3a9,9 0,1 0,8 14A8,8 0,0 1,13 3zM18,6l1,2.2 2.4,0.3 -1.8,1.6 0.5,2.4 -2.1,-1.2 -2.1,1.2 0.5,-2.4 -1.8,-1.6 2.4,-0.3z"/></group></vector>'%(A,back,fg)
+          aliases=''
+          for n,(bg,fg) in C.items():
+              w(R+'/drawable/ic_%s.xml'%n,vec(fg,bg))
+              w(R+'/drawable/fg_%s.xml'%n,vec(fg,None))
+              w(R+'/values/c_%s.xml'%n,'<resources><color name="bg_%s">%s</color></resources>'%(n,bg))
+              w(R+'/drawable-anydpi-v26/ic_%s.xml'%n,'<adaptive-icon %s><background android:drawable="@color/bg_%s"/><foreground android:drawable="@drawable/fg_%s"/></adaptive-icon>'%(A,n,n))
+              aliases+='<activity-alias android:name=".Icon_%s" android:targetActivity=".MainActivity" android:enabled="%s" android:exported="true" android:icon="@drawable/ic_%s" android:roundIcon="@drawable/ic_%s" android:label="New Beginning"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>\n'%(n,'true' if n=='green' else 'false',n,n)
+          M='android/app/src/main/AndroidManifest.xml'
+          m=open(M).read()
+          m,k=re.subn(r'<intent-filter>\s*<action android:name="android.intent.action.MAIN"\s*/>\s*<category android:name="android.intent.category.LAUNCHER"\s*/>\s*</intent-filter>','',m)
+          assert k==1
+          m=m.replace('</application>',aliases+'</application>')
+          open(M,'w').write(m)
+          w(J+'/NbIconPlugin.java','''package com.newbeginning.app;
+          import android.content.ComponentName;
+          import android.content.pm.PackageManager;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          @CapacitorPlugin(name = "NbIcon")
+          public class NbIconPlugin extends Plugin {
+            @PluginMethod
+            public void set(PluginCall call) {
+              String name = call.getString("name", "green");
+              String[] all = {"green", "pink", "beige", "blue"};
+              if (!java.util.Arrays.asList(all).contains(name)) { call.reject("unknown"); return; }
+              PackageManager pm = getContext().getPackageManager();
+              String pkg = getContext().getPackageName();
+              pm.setComponentEnabledSetting(new ComponentName(pkg, pkg + ".Icon_" + name), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+              for (String o : all) if (!o.equals(name)) pm.setComponentEnabledSetting(new ComponentName(pkg, pkg + ".Icon_" + o), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+              call.resolve();
+            }
+          }
+          ''')
+          w(J+'/MainActivity.java','''package com.newbeginning.app;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle state) {
+              registerPlugin(NbIconPlugin.class);
+              super.onCreate(state);
+            }
+          }
+          ''')
+          PY
+          for f in pdf.min.js pdf.worker.min.js; do curl -fL https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/$f -o www/$f; done
+          get() { curl -fL -A "NewBeginningApp/1.0" "$2" -o "www/$1" && head -c 4 "www/$1" | grep -q '%PDF' || { rm -f "www/$1"; echo "::warning::$1 not downloaded"; }; }
+          W=https://ar.wikisource.org/wiki/Special:FilePath/%D9%82%D8%B5%D8%B5_%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1_%D9%84%D8%A7%D8%A8%D9%86_%D9%83%D8%AB%D9%8A%D8%B1
+          get stories.pdf "${W}1.pdf"
+          get stories2.pdf "${W}2.pdf"
+          get seera.pdf https://archive.org/download/ktp2019-bk2812/ktp2019-bk2812.pdf
+          for f in stories.pdf stories2.pdf seera.pdf; do if [ -f $f ]; then cp $f www/$f; fi; done
+          npx cap copy android
+          cd android && ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../NewBeginning.apk
+      - run: gh release create "v$GITHUB_RUN_NUMBER" NewBeginning.apk --title "New Beginning $GITHUB_RUN_NUMBER" --notes "APK"
+        env:
+          GH_TOKEN: ${{ github.token }}
