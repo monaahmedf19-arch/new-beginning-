@@ -101,14 +101,6 @@ jobs:
           }
           ''')
           PY
-          for f in pdf.min.js pdf.worker.min.js; do curl -fL https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/$f -o www/$f; done
-          get() { curl -fL -A "NewBeginningApp/1.0" "$2" -o "www/$1" && head -c 4 "www/$1" | grep -q '%PDF' || { rm -f "www/$1"; echo "::warning::$1 not downloaded"; }; }
-          W=https://ar.wikisource.org/wiki/Special:FilePath/%D9%82%D8%B5%D8%B5_%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1_%D9%84%D8%A7%D8%A8%D9%86_%D9%83%D8%AB%D9%8A%D8%B1
-          get stories.pdf "${W}1.pdf"
-          get stories2.pdf "${W}2.pdf"
-          get seera.pdf https://archive.org/download/ktp2019-bk2812/ktp2019-bk2812.pdf
-          for f in stories.pdf stories2.pdf seera.pdf; do if [ -f $f ]; then cp $f www/$f; fi; done
-          npx cap copy android
           cd android && ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../NewBeginning.apk
       - run: gh release create "v$GITHUB_RUN_NUMBER" NewBeginning.apk --title "New Beginning $GITHUB_RUN_NUMBER" --notes "APK"
